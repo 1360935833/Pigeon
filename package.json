@@ -1,0 +1,26 @@
+{
+  "name": "time-pigeon",
+  "private": true,
+  "version": "1.0.0",
+  "description": "🕊️ 时空信鸽 — 穿越岁月长河，把信送到该送到的人手中",
+  "scripts": {
+    "dev": "npm run dev --workspace=packages/server & npm run dev --workspace=packages/client",
+    "dev:server": "npm run dev --workspace=packages/server",
+    "dev:client": "npm run dev --workspace=packages/client",
+    "build": "npm run build --workspace=packages/client && npm run build --workspace=packages/server",
+    "db:migrate": "npm run db:migrate --workspace=packages/server",
+    "db:seed": "npm run db:seed --workspace=packages/server",
+    "lint": "npm run lint --workspace=packages/server && npm run lint --workspace=packages/client",
+    "deploy": "vercel --prod"
+  },
+  "workspaces": [
+    "packages/server",
+    "packages/client"
+  ],
+  "dependencies": {
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "@types/socket.io": "^3.0.1"
+  }
+}

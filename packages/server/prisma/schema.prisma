@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LetterStatus {
+  PENDING
+  FLYING
+  DELIVERED
+  READ
+}
+
+enum JourneyStatus {
+  FLYING
+  ARRIVED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  avatar    String?
+  emailVerified    Boolean  @default(false)
+  verifyToken      String?
+  verifyTokenExp   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sentLetters     Letter[] @relation("Sender")
+  receivedLetters Letter[] @relation("Receiver")
+}
+
+model Letter {
+  id             String       @id @default(uuid())
+  title          String
+  content        String       @db.Text
+  scheduledDate  DateTime
+  deliveredAt    DateTime?
+  isRead         Boolean      @default(false)
+  status         LetterStatus @default(PENDING)
+  isPublic       Boolean      @default(false)
+  mood           String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  senderId   String
+  sender     User   @relation("Sender", fields: [senderId], references: [id])
+
+  receiverId    String?
+  receiver      User?    @relation("Receiver", fields: [receiverId], references: [id])
+  receiverEmail String?
+  receiverName  String?
+
+  journey   PigeonJourney?
+  unlockKey String?
+}
+
+model PigeonJourney {
+  id            String        @id @default(uuid())
+  letterId      String        @unique
+  letter        Letter        @relation(fields: [letterId], references: [id], onDelete: Cascade)
+  departureDate DateTime      @default(now())
+  arrivalDate   DateTime?
+  status        JourneyStatus @default(FLYING)
+  pathData      Json?
+  message       String?
+  createdAt     DateTime      @default(now())
+}
